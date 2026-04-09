@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Configurador de Carpetas de Vinipiel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="logo">Santoyo Hnos</div>
+  </header>
+
+  <main class="app-container">
+    <div class="wizard-pane">
+      <div class="step-indicator">
+        <span class="step-counter">Paso <span id="current-step-num">1</span> de <span id="total-step-num">8</span></span>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+
+      <div class="steps-container" id="steps-container">
+        
+        <!-- Step 1: Diseño -->
+        <div class="step active" data-step="1">
+          <h2>1. Selección de diseño</h2>
+          <p class="subtitle">Elige el estilo base de tu carpeta.</p>
+          <div class="options-grid" id="design-options">
+            <label class="option-card">
+              <input type="radio" name="design" value="Lisa" checked>
+              <div class="card-content">
+                <span class="card-title">Lisa</span>
+                <span class="card-desc">1 Color</span>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="design" value="Tradicional">
+              <div class="card-content">
+                <span class="card-title">Tradicional</span>
+                <span class="card-desc">2 Colores</span>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="design" value="Recta">
+              <div class="card-content">
+                <span class="card-title">Recta</span>
+                <span class="card-desc">2 Colores</span>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="design" value="Con tira">
+              <div class="card-content">
+                <span class="card-title">Con Tira</span>
+                <span class="card-desc">3 Colores</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Step 2: Tamaño -->
+        <div class="step" data-step="2">
+          <h2>2. Tamaño</h2>
+          <p class="subtitle">Selecciona las dimensiones.</p>
+          <div class="options-grid">
+            <label class="option-card">
+              <input type="radio" name="size" value="Carta" checked>
+              <div class="card-content">
+                <span class="card-title">Carta</span>
+                <span class="card-desc">32 x 24 cm</span>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="size" value="Oficio">
+              <div class="card-content">
+                <span class="card-title">Oficio</span>
+                <span class="card-desc">25.5 x 36 cm</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Step 3: Colores -->
+        <div class="step" data-step="3">
+          <h2>3. Colores</h2>
+          <p class="subtitle">Personaliza los colores según el diseño elegido.</p>
+          <div id="color-selectors-container">
+            <!-- Dynamically populated via JS -->
+          </div>
+        </div>
+
+        <!-- Step 4: Esquineros -->
+        <div class="step" data-step="4">
+          <h2>4. Esquineros</h2>
+          <p class="subtitle">Añade protección y elegancia a las esquinas.</p>
+          
+          <div class="form-group">
+            <label>Cantidad</label>
+            <div class="options-grid">
+              <label class="option-card">
+                <input type="radio" name="corners_count" value="0" checked>
+                <div class="card-content">
+                  <span class="card-title">Sin esquineros</span>
+                </div>
+              </label>
+              <label class="option-card">
+                <input type="radio" name="corners_count" value="2">
+                <div class="card-content">
+                  <span class="card-title">2 Esquineros</span>
+                </div>
+              </label>
+              <label class="option-card">
+                <input type="radio" name="corners_count" value="4">
+                <div class="card-content">
+                  <span class="card-title">4 Esquineros</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group hidden" id="corner-color-group">
+            <label>Color de Esquinero</label>
+            <div class="options-grid">
+              <label class="option-card swatch-card">
+                <input type="radio" name="corners_color" value="dorado" checked>
+                <div class="card-content">
+                  <div class="swatch" style="background: linear-gradient(135deg, #d4af37, #f3e5ab);"></div>
+                  <span class="card-title">Dorado</span>
+                </div>
+              </label>
+              <label class="option-card swatch-card">
+                <input type="radio" name="corners_color" value="plata">
+                <div class="card-content">
+                  <div class="swatch" style="background: linear-gradient(135deg, #e0e0e0, #f5f5f5);"></div>
+                  <span class="card-title">Plata</span>
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 5: Logotipo -->
+        <div class="step" data-step="5">
+          <h2>5. Logotipo</h2>
+          <p class="subtitle">Agrega un toque personalizado.</p>
+          
+          <div class="options-grid">
+            <label class="option-card">
+              <input type="radio" name="logo_type" value="none" checked>
+              <div class="card-content">
+                <span class="card-title">Sin logotipo</span>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="logo_type" value="existing">
+              <div class="card-content">
+                <span class="card-title">Logo Existente</span>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="logo_type" value="image">
+              <div class="card-content">
+                <span class="card-title">Subir Imagen</span>
+              </div>
+            </label>
+          </div>
+
+          <div class="form-group hidden mt-4" id="logo-existing-group">
+            <label for="logo_select">Selecciona un logotipo</label>
+            <select id="logo_select" class="text-input">
+              <option value="Escudo Nacional">Escudo Nacional</option>
+              <option value="Generación 2024">Generación 2024</option>
+              <option value="Logo Genérico">Logo Genérico</option>
+            </select>
+          </div>
+
+          <div class="form-group hidden mt-4" id="logo-image-group">
+            <label for="logo_file">Sube tu logotipo (PNG, JPG)</label>
+            <input type="file" id="logo_file" accept=".png, .jpg, .jpeg" class="file-input">
+          </div>
+
+          <div class="form-group hidden mt-4" id="logo-color-group">
+            <label>Color de grabado (foil)</label>
+            <div class="color-options sm" style="align-items:center;">
+              <label style="display:flex; flex-direction:column; align-items:center;"><input type="radio" name="logo_color" value="dorado" checked><div class="swatch" style="background: linear-gradient(135deg, #d4af37, #f3e5ab);"></div><span class="info-text">Dorado</span></label>
+              <label style="display:flex; flex-direction:column; align-items:center;"><input type="radio" name="logo_color" value="plata"><div class="swatch" style="background: linear-gradient(135deg, #e0e0e0, #f5f5f5);"></div><span class="info-text">Plata</span></label>
+              <label style="display:flex; flex-direction:column; align-items:center;"><input type="radio" name="logo_color" value="natural"><div class="swatch" style="background:#fafafa; border:1px solid #ccc;"></div><span class="info-text">Natural</span></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 6: Nombres -->
+        <div class="step" data-step="6">
+          <h2>6. Nombres Personalizados</h2>
+          <p class="subtitle">Ideal para graduaciones o eventos especiales.</p>
+          
+          <div class="options-grid">
+            <label class="option-card">
+              <input type="radio" name="name_type" value="none" checked>
+              <div class="card-content">
+                <span class="card-title">Sin nombres</span>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="name_type" value="one">
+              <div class="card-content">
+                <span class="card-title">Un nombre</span>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="name_type" value="copy">
+              <div class="card-content">
+                <span class="card-title">Pegar Lista</span>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="name_type" value="file">
+              <div class="card-content">
+                <span class="card-title">Subir Archivo</span>
+                <span class="card-desc">txt, csv</span>
+              </div>
+            </label>
+          </div>
+
+          <div class="form-group hidden mt-4" id="name-one-group">
+            <label for="single_name">Nombre para la carpeta</label>
+            <input type="text" id="single_name" class="text-input" placeholder="Nombre completo">
+          </div>
+
+          <div class="form-group hidden mt-4" id="name-copy-group">
+            <label for="copy_names">Pega los nombres aquí (uno por línea)</label>
+            <textarea id="copy_names" class="text-input" rows="5" placeholder="Juan Pérez&#10;María García"></textarea>
+            <p class="info-text mt-2" style="color:#d97706; font-weight:500;">Nota: Los nombres se van a grabar tal y como los agregaste.</p>
+            <div id="names-copy-count" class="info-text mt-2"></div>
+          </div>
+
+          <div class="form-group hidden mt-4" id="name-file-group">
+            <label for="names_file">Archivo de nombres (Un nombre por línea)</label>
+            <input type="file" id="names_file" accept=".txt, .csv" class="file-input">
+            <p class="info-text mt-2" style="color:#d97706; font-weight:500;">Nota: Los nombres se van a grabar tal y como los agregaste.</p>
+            <div id="names-count" class="info-text mt-2"></div>
+          </div>
+        </div>
+
+        <!-- Step 7: Añadir al Carrito -->
+        <div class="step" data-step="7">
+          <h2>7. Confirmar este Modelo</h2>
+          <p class="subtitle">Revisa el modelo actual. Si está listo, añade esta cantidad a tu orden.</p>
+          <div class="form-group mt-4">
+            <label for="order_quantity">Cantidad de carpetas para este modelo exacto</label>
+            <input type="number" id="order_quantity" class="text-input" min="1" value="1">
+          </div>
+          <div class="export-actions" style="display:flex; flex-direction:column; gap:1rem;">
+            <button id="btn-add-cart-checkout" class="btn btn-primary" style="margin-bottom:0; width:100%;">Añadir modelo y Finalizar Orden</button>
+            <button id="btn-add-cart-another" class="btn btn-outline" style="margin-bottom:0; width:100%;">Añadir modelo y Configurar otro distinto</button>
+          </div>
+        </div>
+
+        <!-- Step 8: Checkout -->
+        <div class="step" data-step="8">
+          <h2>8. Finalizar Orden Completa</h2>
+          <p class="subtitle">Ingresa tus datos y envía todos los modelos añadidos.</p>
+          
+          <div class="form-group mt-4">
+             <label for="customer_name">Nombre del Cliente o Empresa</label>
+             <input type="text" id="customer_name" class="text-input" placeholder="Ej. Universidad del Valle" required>
+          </div>
+          
+          <div class="form-group mt-4">
+             <label>Modelos en la Orden:</label>
+             <ul id="checkout-cart-list" style="list-style:none; padding:1rem; background:#fafafa; border:1px solid #ddd; border-radius:8px; font-size:0.9rem;">
+                <li style="color:#6b7280; font-style:italic;">No hay modelos añadidos todavía.</li>
+             </ul>
+          </div>
+
+          <div class="export-actions" style="display:flex; gap:1rem;">
+            <button id="btn-submit" class="btn btn-primary" style="margin-bottom:0;">Enviar Orden Completa</button>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="wizard-actions">
+        <button id="btn-prev" class="btn btn-secondary hidden">Regresar</button>
+        <button id="btn-next" class="btn btn-primary">Siguiente</button>
+      </div>
+    </div>
+
+    <aside class="preview-pane">
+      <div class="sticky-container">
+        <h3>Vista Previa Real</h3>
+        <div class="preview-visual" id="preview-visual">
+          <div id="svg-container">
+            <!-- SVGs injected via JS -->
+          </div>
+        </div>
+        
+        <div class="summary-box">
+          <h4>Resumen del Modelo Actual</h4>
+          <ul id="summary-list">
+            <!-- Dynamically populated -->
+          </ul>
+        </div>
+        
+        <div id="cart-summary" class="mt-4 p-3 hidden" style="background:var(--accent); color:white; border-radius:var(--radius-sm); box-shadow:var(--shadow-sm);">
+          <div style="font-weight:600; margin-bottom:0.25rem;">Orden Actual</div>
+          <div><span id="cart-items-count" style="font-weight:bold;">0</span> modelos distintos</div>
+          <div><span id="cart-total-qty" style="font-weight:bold;">0</span> piezas en total</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="assets.js"></script>
+  <script src="app.js"></script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAOeWF2YrkCZ5qs7jrsegIuwMWOij8hHME",
+      authDomain: "santoyohnos-37f3b.firebaseapp.com",
+      projectId: "santoyohnos-37f3b",
+      storageBucket: "santoyohnos-37f3b.firebasestorage.app",
+      messagingSenderId: "1002549456128",
+      appId: "1:1002549456128:web:c32ce6df7c1101af4e97e5",
+      measurementId: "G-V1F3NV1C73"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // ── Suscripción a materiales para el configurador ──
+    window.materialesCache = [];
+    onSnapshot(collection(db, "materiales"), (snapshot) => {
+      const lista = [];
+      snapshot.forEach(d => lista.push({ id: d.id, ...d.data() }));
+      window.materialesCache = lista.filter(m => m.activo !== false);
+      // Notificar a app.js para re-renderizar selectores de color
+      if (typeof window.onMaterialesLoaded === 'function') {
+        window.onMaterialesLoaded();
+      }
+    });
+
+    // ── Envío de pedidos ──
+    window.enviarPedidoFirebase = async function(data) {
+      try {
+        await addDoc(collection(db, "pedidos"), data);
+        alert("Pedido enviado correctamente");
+      } catch (e) {
+        console.error(e);
+        alert("Error al enviar pedido");
+        throw e;
+      }
+    }
+  </script>
+</body>
+</html>

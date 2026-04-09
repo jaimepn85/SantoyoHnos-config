@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Santoyo Hnos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Admin specific layout overriding index structures */
+    .admin-layout {
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 3rem;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 3rem;
+      align-items: start;
+      min-height: calc(100vh - 84px); /* navbar is approx 84px */
+    }
+    
+    @media (max-width: 992px) {
+      .admin-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    .sidebar-pane {
+      background: var(--panel-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 6rem;
+      height: calc(100vh - 8rem);
+    }
+    
+    .sidebar-header {
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+    
+    .list-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem 2rem;
+    }
+    
+    .order-card {
+      padding: 1rem;
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      margin-bottom: 1rem;
+      cursor: pointer;
+      transition: all var(--transition);
+      background: var(--panel-bg);
+      display: grid;
+      grid-template-columns: 20px 1fr;
+      gap: 1rem;
+      align-items: start;
+    }
+    
+    .card-checkbox {
+      margin-top: 0.25rem;
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+    
+    .order-card:hover {
+      border-color: #ccc;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .order-card.selected {
+      border-color: var(--accent);
+      background: var(--bg-color);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    
+    .detail-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .detail-card {
+      background: var(--panel-bg);
+      padding: 3rem;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .info-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+    
+    .tag {
+      background: var(--accent);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    pre.produccion-box {
+      background: #111827; /* Dark shell intentionally for contrast */
+      color: #e5e7eb;
+      padding: 1.5rem;
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+      font-family: monospace;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      margin-top: 1rem;
+    }
+
+    .nombres-box {
+      width: 100%;
+      min-height: 180px;
+      padding: 1rem;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 1rem;
+      resize: vertical;
+      background: var(--bg-color);
+      color: var(--text-main);
+      margin-bottom: 1.5rem;
+    }
+    .nombres-box:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .modal-content {
+      background: var(--panel-bg);
+      padding: 2rem;
+      border-radius: var(--radius-lg);
+      width: 95%; /* Reduced to 95% from auto */
+      margin: 0 auto; /* Ensures even margins on sides */
+      max-width: 900px;
+      max-height: 90vh; /* Changed from 95% to leave clear borders */
+      overflow-y: auto;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="logo">Santoyo Hnos <span class="subtitle" style="margin-left:0.5rem; font-weight:400;">| Panel de Producción</span></div>
+  </header>
+
+  <!-- Tab Navigation -->
+  <nav class="admin-tabs">
+    <button id="tab-btn-pedidos"    class="admin-tab-btn active" onclick="switchTab('pedidos')">📋 Pedidos</button>
+    <button id="tab-btn-materiales" class="admin-tab-btn"        onclick="switchTab('materiales')">🎨 Materiales</button>
+  </nav>
+
+  <!-- ===================== TAB: PEDIDOS ===================== -->
+  <div id="tab-pedidos">
+    <main class="admin-layout">
+      
+      <!-- Sidebar: Lista de Pedidos -->
+      <aside class="sidebar-pane">
+        <div class="sidebar-header">
+          <h2>Bandeja de Pedidos</h2>
+          <div style="display:flex; gap:0.5rem; margin-top:1rem;">
+            <select id="filter-state" class="text-input" style="padding:0.5rem;">
+              <option value="todos">Cualquier Estado</option>
+              <option value="pendiente" selected>Pendientes</option>
+              <option value="produccion">En Producción</option>
+              <option value="completado">Completados</option>
+            </select>
+            <select id="filter-date" class="text-input" style="padding:0.5rem;">
+              <option value="todos">Siempre</option>
+              <option value="hoy">Hoy</option>
+              <option value="semana">Esta Semana</option>
+              <option value="mes">Este Mes</option>
+            </select>
+          </div>
+          <input type="text" id="admin-search" class="text-input mt-2" placeholder="Buscar folio o cliente...">
+          <div style="display:flex; justify-content:space-between; margin-top:1rem; align-items:center;">
+            <label style="font-size:0.85rem; display:flex; align-items:center; gap:0.5rem; cursor:pointer; user-select:none;">
+              <input type="checkbox" id="check-all-filtered"> <strong>Seleccionar Todos</strong>
+            </label>
+            <button id="btn-consolidar" class="btn btn-primary" style="padding:0.5rem 1rem; font-size:0.85rem;">📦 Consolidar</button>
+          </div>
+        </div>
+        <div class="list-container" id="orders-list">
+          <p class="subtitle" style="text-align:center; margin-top:2rem;">Cargando sistema...</p>
+        </div>
+      </aside>
+
+      <!-- Content: Detalles del Pedido -->
+      <section class="detail-pane">
+        
+        <div id="empty-state" class="detail-card" style="text-align:center; color:var(--text-muted); font-size:1.2rem; display:flex; min-height:400px; align-items:center; justify-content:center;">
+          👈 Selecciona un pedido de la lista para ver los cortes y la producción.
+        </div>
+
+        <div id="order-details-container" class="hidden">
+          
+          <div class="detail-card">
+            <div class="info-header">
+              <div>
+                <h2 id="det-cliente" style="margin:0; text-transform:uppercase;">CLIENTE</h2>
+                <p id="det-fecha" class="subtitle" style="margin-top:0.25rem; font-size:0.9rem;">Fecha</p>
+              </div>
+              <div style="text-align:right;">
+                <div style="display:flex; align-items:center; gap:0.75rem; justify-content:flex-end;">
+                  <span class="tag" id="det-folio" style="background:#4b5563;">FOLIO</span>
+                  <select id="det-status-select" class="text-input" style="padding:0.25rem 0.5rem; width:auto; font-size:0.85rem; font-weight:600;">
+                    <option value="pendiente">🟠 Pendiente</option>
+                    <option value="produccion">🟡 En Producción</option>
+                    <option value="completado">🟢 Completado</option>
+                  </select>
+                </div>
+                <p style="margin-top:0.75rem; font-weight:600; color:var(--accent);" id="det-piezas">0 piezas</p>
+              </div>
+            </div>
+
+            <h3 style="margin-bottom: 0.5rem;">Instrucciones para Corte (Producción)</h3>
+            <p class="subtitle" style="margin-bottom: 1rem;">Desglose técnico de materiales, modelos, y troqueles.</p>
+            <pre id="det-produccion" class="produccion-box">Loading...</pre>
+          </div>
+
+          <div class="detail-card mt-4">
+            <h3 style="margin-bottom: 0.5rem;">Lista Maestra de Nombres</h3>
+            <p class="subtitle" style="margin-bottom: 1.5rem;">Unificación de todos los nombres adjuntos dentro la orden completa.</p>
+            
+            <textarea id="det-nombres" class="nombres-box" readonly placeholder="No hay nombres registrados en este pedido."></textarea>
+            
+            <div class="export-actions" style="display:flex; gap:1rem;">
+              <button id="btn-dl-names" class="btn btn-primary" style="margin:0;">Descargar en .TXT</button>
+              <button id="btn-copy-names" class="btn btn-outline" style="margin:0;">Copiar al Portapapeles</button>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ===================== TAB: MATERIALES ===================== -->
+  <div id="tab-materiales" class="hidden">
+    <div class="materials-layout">
+
+      <!-- FORMULARIO -->
+      <div class="detail-card" style="position:sticky; top:7rem;">
+        <h3 id="mat-form-title" style="margin-bottom:0.25rem;">Nuevo Material</h3>
+        <p class="subtitle">Registra los datos del color / textura de vinipiel.</p>
+
+        <form id="mat-form" onsubmit="return false;" style="margin-top:1.5rem;">
+          <input type="hidden" id="mat-edit-id">
+
+          <div class="form-group">
+            <label for="mat-nombre">Nombre del material *</label>
+            <input type="text" id="mat-nombre" class="text-input" placeholder="Ej. Azul Marino">
+          </div>
+
+          <div class="form-group">
+            <label>Tipo de uso * <span style="font-weight:400; color:var(--text-muted);">(selecciona uno o varios)</span></label>
+            <div class="tipo-checkboxes">
+              <label><input type="checkbox" name="mat-tipo" value="base"> Base / Grabado</label>
+              <label><input type="checkbox" name="mat-tipo" value="lomo"> Lomo</label>
+              <label><input type="checkbox" name="mat-tipo" value="superior"> Superior (Recta)</label>
+              <label><input type="checkbox" name="mat-tipo" value="inferior"> Inferior (Recta)</label>
+              <label><input type="checkbox" name="mat-tipo" value="tira"> Tirita de en medio</label>
+              <label><input type="checkbox" name="mat-tipo" value="grabado"> Grabado / Foil</label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="mat-hex">Color HEX de respaldo <span style="font-weight:400; color:var(--text-muted);">(opcional)</span></label>
+            <div style="display:flex; gap:0.75rem; align-items:center;">
+              <input type="text" id="mat-hex" class="text-input" placeholder="#1a1a1a" style="max-width:140px;">
+              <div id="mat-hex-preview"></div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="mat-imagen">Imagen de textura / muestra *</label>
+            <input type="file" id="mat-imagen" class="file-input" accept="image/*">
+            <img id="mat-img-preview" alt="Vista previa del material">
+          </div>
+
+          <div style="display:flex; gap:0.75rem; margin-top:1.5rem;">
+            <button id="mat-submit-btn" class="btn btn-primary" style="margin:0; flex:1;">💾 Guardar Material</button>
+            <button id="mat-cancel-btn" class="btn btn-secondary" style="margin:0; display:none;">✕ Cancelar</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- GRID DE MATERIALES -->
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem;">
+          <h3>Materiales Activos</h3>
+          <div style="display:flex; gap:0.75rem; align-items:center;">
+            <select id="mat-filter-tipo" class="text-input" style="padding:0.5rem; width:auto;">
+              <option value="">Todos los tipos</option>
+              <option value="base">Base / Grabado</option>
+              <option value="lomo">Lomo</option>
+              <option value="superior">Superior</option>
+              <option value="inferior">Inferior</option>
+              <option value="tira">Tirita</option>
+              <option value="grabado">Foil / Grabado</option>
+            </select>
+            <input type="text" id="mat-search" class="text-input" placeholder="Buscar material..." style="width:200px;">
+          </div>
+        </div>
+        <div id="mat-grid" class="mat-grid">
+          <p style="color:var(--text-muted); grid-column:1/-1;">Cargando materiales...</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Consolidation Modal -->
+  <div id="consolidation-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #eee; padding-bottom:1rem; margin-bottom:1.5rem;">
+        <h2 style="margin:0;">📦 Consolidación de Producción</h2>
+        <button id="btn-close-modal" class="btn btn-secondary" style="padding:0.5rem 1rem;">X Cerrar</button>
+      </div>
+      
+      <p style="color:#6b7280; font-style:italic;" id="modal-subtitle">Procesando pedidos...</p>
+      
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:2rem; margin-top:2rem;">
+        <div>
+          <h3 style="margin-bottom:0.5rem;">✂️ Orden de Corte (Por Slots)</h3>
+          <pre id="modal-corte" class="produccion-box" style="margin-top:0; min-height:300px;">...</pre>
+        </div>
+        <div>
+          <h3 style="margin-bottom:0.5rem;">🏭 Modelos Consolidados (Variantes)</h3>
+          <pre id="modal-produccion" class="produccion-box" style="margin-top:0; min-height:300px;">...</pre>
+        </div>
+      </div>
+      
+      <div style="margin-top:2rem; text-align:right; border-top:1px solid #eee; padding-top:1.5rem; display:flex; gap:1rem; justify-content:flex-end; flex-wrap:wrap;">
+        <button id="btn-download-consolidation" class="btn btn-outline" style="width:auto; margin:0;">Exportar Texto (.TXT)</button>
+        <button id="btn-pdf-corte" class="btn btn-primary" style="width:auto; margin:0; background:#374151;">📄 PDF (CORTES)</button>
+        <button id="btn-pdf-produccion" class="btn btn-primary" style="width:auto; margin:0;">📄 PDF (PRODUCCIÓN)</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="assets.js"></script>
+  <script type="module" src="admin.js"></script>
+
+</body>
+</html>

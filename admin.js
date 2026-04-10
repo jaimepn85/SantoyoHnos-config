@@ -2,7 +2,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebas
 import { getFirestore, collection, onSnapshot, query, doc, updateDoc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 // Servidor local de imágenes (Node.js + Express + Multer)
-const UPLOAD_SERVER = 'http://localhost:3000';
+const UPLOAD_SERVER = 'https://santoyohnos-server.up.railway.app';
 
 const firebaseConfig = {
   apiKey: "AIzaSyAOeWF2YrkCZ5qs7jrsegIuwMWOij8hHME",
